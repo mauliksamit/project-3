@@ -1,23 +1,48 @@
 #pragma once
 
-#include <bitset>
-#include <unordered_map>
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
 
 #include "MathUtil.h"
 #include "SpriteManager.h"
-#include <SFML/Graphics/Sprite.hpp>
-#include <SFML/Graphics/Texture.hpp>
 
 namespace ECSEngine {
 
-// The sprite rectangle is relative to the entity location in the world
-// This is only defined if an entity also has a LocationComponent.
-class SpriteComponent {
-public:
-    SpriteID textureID;
+// Draw order used by SpriteSystem (lower layers are drawn first).
+inline constexpr uint8_t kLayerBackFar = 0;
+inline constexpr uint8_t kLayerBackMid = 1;
+inline constexpr uint8_t kLayerBackNear = 2;
+inline constexpr uint8_t kLayerWorld = 3;
+inline constexpr uint8_t kLayerForeground = 4;
+inline constexpr uint8_t kLayerHUD = 5;  // score digits
+
+// bounds are relative to LocationComponent::loc. Every sprite needs a LocationComponent,
+// HUD sprites included, or SpriteSystem skips it.
+// worldSpace == true:  loc + bounds is in world units and moves with the camera.
+// worldSpace == false: loc + bounds is in window pixels, the camera doesn't move it (HUD).
+struct SpriteComponent {
+    SpriteComponent() = default;
+    SpriteComponent(SpriteID textureID, const Rect& bounds, bool worldSpace = true,
+                    uint8_t layer = kLayerWorld)
+        : textureID(textureID), bounds(bounds), worldSpace(worldSpace), layer(layer) {}
+
+    SpriteID textureID = 0;
     Rect bounds;
-    bool worldSpace;  // If false, this sprite is drawn in screen space instead of world space
-private:
+    bool worldSpace = true;
+    uint8_t layer = kLayerWorld;
+
+    // name in the scene ShaderManager or empty for no shader
+    std::string shader;
+
+    // if frames is not empty textureID gets set to frames[currentFrame]
+    // and it moves to the next frame every frameTime frames
+    std::vector<SpriteID> frames;
+    int frameTime = 6;
+    int frameTimer = 0;
+    std::size_t currentFrame = 0;
+    bool loop = true;
 };
 
 }  // namespace ECSEngine
