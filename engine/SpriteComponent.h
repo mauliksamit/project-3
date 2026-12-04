@@ -32,6 +32,8 @@ struct SpriteComponent {
     Rect bounds;
     bool worldSpace = true;
     uint8_t layer = kLayerWorld;
+    // 0 is invisible and 255 is solid
+    uint8_t alpha = 255;
 
     // name in the scene ShaderManager or empty for no shader
     std::string shader;
