@@ -1,6 +1,7 @@
 #include <array>
 #include <iostream>
 
+#include "AnimationSystem.h"
 #include "CameraSystem.h"
 #include "CollisionLateSystem.h"
 #include "CollisionSystem.h"
@@ -10,6 +11,8 @@
 #include "InputSystem.h"
 #include "MapLoader.h"
 #include "MovementSystem.h"
+#include "ParallaxSystem.h"
+#include "ParticleSystem.h"
 #include "ScoreSystem.h"
 #include "SpawnSystem.h"
 #include "SpriteSystem.h"
@@ -117,6 +120,9 @@ int main(int argc, char* argv[]) {
     sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::ParallaxSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::ParticleSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::AnimationSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
 

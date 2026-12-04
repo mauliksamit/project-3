@@ -52,6 +52,9 @@ set(ECS_SYSTEM_FILES
     CameraSystem.h
     ScoreSystem.h
     SpriteSystem.h
+    AnimationSystem.h
+    ParallaxSystem.h
+    ParticleSystem.h
     CollisionSystem.h
     CollisionLateSystem.h
     SpawnSystem.h
