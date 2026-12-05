@@ -25,7 +25,7 @@ bool Fail(const std::string& file, const std::string& why) {
 }  // namespace
 
 bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::string& file,
-             ECSEngine::SpriteID starSprite) {
+             ECSEngine::SpriteID starSprite, uint8_t backgroundLayer, float scrollFactor) {
     using ECSEngine::Point2D;
     using ECSEngine::Rect;
 
@@ -89,7 +89,12 @@ bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::s
             const char key = it->first;
             Point2D pos(left + static_cast<float>(c) * tileW, top + static_cast<float>(r) * tileH);
             if (!def.hasBox) {
-                ECSEngine::CreateTile(&scene, pos, def.sprite, bounds, ECSEngine::kLayerBackFar);
+                ECSEngine::EntityID tileID =
+                    ECSEngine::CreateTile(&scene, pos, def.sprite, bounds, backgroundLayer);
+                if (scrollFactor < 1.0f) {
+                    scene.GetEntityManager().AddComponent(
+                        tileID, ECSEngine::ParallaxComponent{scrollFactor});
+                }
             } else if (key == kSpawnerChar) {
                 ECSEngine::CreateSpawner(&scene, pos, def.sprite, bounds, starSprite);
             } else {

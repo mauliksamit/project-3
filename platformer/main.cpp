@@ -31,6 +31,8 @@ const char* kTileSheet = "spritesheet-tiles-default.png";
 const char* kCharacterSheet = "spritesheet-characters-default.png";
 const ECSEngine::Rect kStarSource(640, 320, 64, 64);
 const ECSEngine::Rect kPlayerSource(0, 0, 128, 128);
+const ECSEngine::Rect kPlayerStepA(0, 128, 128, 128);
+const ECSEngine::Rect kPlayerStepB(0, 384, 128, 128);
 
 // digits 0..9 are stacked in one column of the tile sheet, 0 at the bottom
 ECSEngine::Rect DigitSource(int digit) {
@@ -59,9 +61,20 @@ int main(int argc, char* argv[]) {
     sounds.RegisterSound(gResourcePath + "sfx_gem.ogg", ECSEngine::kSoundStar);
     sounds.RegisterSound(gResourcePath + "footstep_snow_001.ogg", ECSEngine::kSoundWallSlide);
 
+    // Load shaders
+    auto& shaders = game->GetShaderManager();
+    shaders.RegisterShader(gResourcePath + "shaders/pulse.frag", "pulse");
+    shaders.RegisterShader(gResourcePath + "shaders/flash.frag", "flash");
+
     // Load maps (the layer comes from the dictionary type: "dictionary 1" = background)
+    // background layers scroll slower the further back they are
     ECSEngine::SpriteID starSprite = sprites.RegisterTexture(gResourcePath + kTileSheet, kStarSource);
-    if (!LoadMap(engine, *game, gResourcePath, "sky.map", starSprite) ||
+    if (!LoadMap(engine, *game, gResourcePath, "far_hills.map", starSprite,
+                 ECSEngine::kLayerBackFar, 0.1f) ||
+        !LoadMap(engine, *game, gResourcePath, "mid_hills.map", starSprite,
+                 ECSEngine::kLayerBackMid, 0.3f) ||
+        !LoadMap(engine, *game, gResourcePath, "sky.map", starSprite,
+                 ECSEngine::kLayerBackNear, 0.6f) ||
         !LoadMap(engine, *game, gResourcePath, "world.map", starSprite)) {
         return 1;
     }
@@ -84,6 +97,16 @@ int main(int argc, char* argv[]) {
         sprites.RegisterTexture(gResourcePath + kCharacterSheet, kPlayerSource);
     ECSEngine::EntityID player =
         ECSEngine::CreatePlayer(game.get(), ECSEngine::Point2D(13 * kTile, 9 * kTile), playerSprite);
+
+    // walk cycle is stand, step, stand, other step and only plays while moving
+    ECSEngine::SpriteID walkStepA =
+        sprites.RegisterTexture(gResourcePath + kCharacterSheet, kPlayerStepA);
+    ECSEngine::SpriteID walkStepB =
+        sprites.RegisterTexture(gResourcePath + kCharacterSheet, kPlayerStepB);
+    auto& playerSpriteComponent = em.GetComponent<ECSEngine::SpriteComponent>(player);
+    playerSpriteComponent.frames = {playerSprite, walkStepA, playerSprite, walkStepB};
+    playerSpriteComponent.frameTime = 8;
+    playerSpriteComponent.onlyWhileMoving = true;
 
     // The map has no star past the spike walls, so add one between columns 50 and 53
     ECSEngine::CreateStar(game.get(), ECSEngine::Point2D(51.5f * kTile, 10.0f * kTile),
