@@ -76,8 +76,10 @@ EntityID CreateStar(SceneView<Components...>* scene, const Point2D& pos, const P
     em.AddComponent(id, LocationComponent{pos});
     em.AddComponent(id, MovementComponent{velocity});
     em.AddComponent(id, GravityComponent(Point2D(0.0f, kStarGravity)));
-    em.AddComponent(id, SpriteComponent{sprite, Rect(0, 0, kStarSize, kStarSize), true,
-                                        kLayerWorld});
+    SpriteComponent starSpriteComponent{sprite, Rect(0, 0, kStarSize, kStarSize), true,
+                                        kLayerWorld};
+    starSpriteComponent.shader = "pulse";
+    em.AddComponent(id, starSpriteComponent);
     em.AddComponent(id, CollisionComponent::Dynamic(Rect(0, 0, kStarSize, kStarSize),
                                                     kStarRestitution, true));
     return id;
@@ -122,6 +124,7 @@ EntityID CreateScoreDisplay(SceneView<Components...>* scene,
     return id;
 }
 
+// particles go out in a circle from center, ParticleSystem removes them after lifetime frames
 template <typename... Components>
 void SpawnParticles(SceneView<Components...>* scene, const Point2D& center, int count,
                     SpriteID sprite, float speed, int lifetime) {
