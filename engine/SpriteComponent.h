@@ -36,6 +36,7 @@ struct SpriteComponent {
     uint8_t alpha = 255;
 
     // name in the scene ShaderManager or empty for no shader
+    // in a layer sprites with no shader draw first, then each shader by name
     std::string shader;
 
     // if frames is not empty textureID gets set to frames[currentFrame]
@@ -45,6 +46,8 @@ struct SpriteComponent {
     int frameTimer = 0;
     std::size_t currentFrame = 0;
     bool loop = true;
+    // only animate while moving sideways, show frames[0] when stopped
+    bool onlyWhileMoving = false;
 };
 
 }  // namespace ECSEngine
