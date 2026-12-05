@@ -17,6 +17,7 @@ class SceneView {
 public:
     virtual ~SceneView() = default;
 
+    // only good while this scene is alive, keep its shared_ptr if you need them after a pop
     virtual EntityManager<Components...>& GetEntityManager() = 0;
     virtual WindowManager& GetWindowManager() = 0;
     virtual SystemManager<Components...>& GetSystemManager() = 0;

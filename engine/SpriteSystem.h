@@ -13,6 +13,7 @@
 #include "SystemManager.h"
 #include "WindowManager.h"
 #include <SFML/Graphics/RenderStates.hpp>
+#include <SFML/Graphics/Shader.hpp>
 #include <SFML/Graphics/VertexArray.hpp>
 
 namespace ECSEngine {
@@ -39,7 +40,7 @@ public:
             entityManager.template GetComponentStorage<SpriteComponent>();
 
         std::shared_ptr<sf::RenderWindow> window = windowManager.GetWindow();
-        window->clear();
+        mSceneTime += 1.0f / kFramesPerSecond;
 
         // one pass to group the sprites by layer and then by shader
         for (int layer = 0; layer < kSpriteLayerCount; layer++) {
@@ -94,8 +95,12 @@ public:
 
                 sf::RenderStates renderStates;
                 renderStates.texture = &spriteManager.GetTexture();
-                if (!shaderName.empty()) {
-                    renderStates.shader = shaderManager.GetShader(shaderName);
+                sf::Shader* shader = shaderManager.GetShader(shaderName);
+                // shaders get the atlas as texture and scene seconds as time
+                if (shader != nullptr) {
+                    shader->setUniform("texture", sf::Shader::CurrentTexture);
+                    shader->setUniform("time", mSceneTime);
+                    renderStates.shader = shader;
                 }
                 window->draw(mVertices, renderStates);
             }
@@ -137,6 +142,8 @@ private:
     std::map<std::string, std::vector<size_t>> mSlotsByShader[kSpriteLayerCount];
     // kept between frames so it doesn't reallocate every draw
     sf::VertexArray mVertices{sf::PrimitiveType::Triangles};
+    // only counts while this scene runs so shaders freeze when paused
+    float mSceneTime = 0.0f;
 };
 
 }  // namespace ECSEngine

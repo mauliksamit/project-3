@@ -37,13 +37,16 @@ template <typename... Components>
 class EngineView {
 public:
     virtual ~EngineView() = default;
+    // shared by all scenes, good until the engine is gone
     virtual SoundManager& GetSoundManager() = 0;
     virtual SpriteManager& GetSpriteManager() = 0;
     virtual WindowManager& GetWindowManager() = 0;
 
     // only top scene updates and gets keyboard input
     // top scene or nullptr if there are none
+    // a popped scene stays alive while someone holds its shared_ptr
     virtual std::shared_ptr<SceneView<Components...>> GetScene() = 0;
+    // new empty scene, doesnt run until AddScene
     virtual std::shared_ptr<SceneView<Components...>> MakeScene() = 0;
     // these happen at the end of the frame so they are safe to call from a system
     // PopScene + AddScene replaces the top scene
@@ -137,6 +140,8 @@ void ECSEngine<Components...>::Run() {
         }
         mStep = false;
 
+        // cleared here so scenes without a SpriteSystem dont show an old frame
+        mWindowManager.GetWindow()->clear();
         SceneView<Components...>& top = *mScenes.back();
         if (top.DoOneFrame(this) == kSceneDone) {
             mPopCount++;

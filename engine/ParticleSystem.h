@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "ECSEngine.h"
 #include "ParticleComponent.h"
 #include "SpriteComponent.h"
@@ -23,6 +25,8 @@ public:
         ComponentStorage<ParticleComponent>& particleStorage =
             entityManager.template GetComponentStorage<ParticleComponent>();
 
+        // removed after the loop so the storage doesnt change while looping
+        std::vector<EntityID> deadParticles;
         for (size_t slot = 0; slot < particleStorage.mStorage.size(); slot++) {
             if (!particleStorage.mValid[slot]) {
                 continue;
@@ -32,7 +36,7 @@ public:
             EntityID owner = particleStorage.mOwner[slot];
             particle.framesLeft--;
             if (particle.framesLeft <= 0 || particle.lifetime <= 0) {
-                entityManager.RemoveEntity(owner);
+                deadParticles.push_back(owner);
                 continue;
             }
 
@@ -45,6 +49,10 @@ public:
                 entityManager.template GetComponent<SpriteComponent>(owner).alpha =
                     static_cast<uint8_t>(255.0f * lifeLeft);
             }
+        }
+
+        for (EntityID deadParticle : deadParticles) {
+            entityManager.RemoveEntity(deadParticle);
         }
         return kContinue;
     }

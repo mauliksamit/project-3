@@ -33,6 +33,7 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
     SpriteID newID = mSprites.size();
     // failed sprites get an empty rect so they just don't show up
     mSprites.emplace_back(mTexture, sf::IntRect({0, 0}, {0, 0}));
+    mSpriteMap[spriteKey] = newID;
 
     if (texturePath != mLastSheetPath) {
         if (!mLastSheet.loadFromFile(texturePath)) {
@@ -54,7 +55,8 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
         return newID;
     }
 
-    sf::Image spriteImage({static_cast<unsigned int>(width), static_cast<unsigned int>(height)});
+    sf::Image spriteImage(
+        sf::Vector2u(static_cast<unsigned int>(width), static_cast<unsigned int>(height)));
     sf::IntRect sourceArea({sourceLeft, sourceTop}, {width, height});
     if (!spriteImage.copy(mLastSheet, {0, 0}, sourceArea)) {
         std::cerr << "Source rect is outside of: " << texturePath << "\n";
@@ -64,7 +66,6 @@ SpriteID SpriteManager::RegisterTexture(const std::string& texturePath, const Re
     mTexture.update(spriteImage,
                     {static_cast<unsigned int>(mColMinX), static_cast<unsigned int>(mRowMinY)});
     mSprites[newID].setTextureRect(sf::IntRect({mColMinX, mRowMinY}, {width, height}));
-    mSpriteMap[spriteKey] = newID;
 
     mColMinX += width + kAtlasPadding;
     if (mRowMinY + height + kAtlasPadding > mRowMaxY) {

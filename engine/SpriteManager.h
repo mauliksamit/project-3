@@ -19,6 +19,9 @@ class SpriteManager {
 public:
     SpriteManager();
     ~SpriteManager() = default;
+    // no copies, the sprites would still point at the original mTexture
+    SpriteManager(const SpriteManager&) = delete;
+    SpriteManager& operator=(const SpriteManager&) = delete;
 
     // sourceRect is the part of the image file this sprite uses
     // registering the same file and rect twice gives back the same id
@@ -29,6 +32,7 @@ public:
     // reference breaks on the next RegisterTexture, so keep the id instead
     // the sprite texture rect points into the atlas
     sf::Sprite& GetSprite(SpriteID id);
+    // the atlas, good until the manager is gone
     sf::Texture& GetTexture() { return mTexture; }
 
 private:

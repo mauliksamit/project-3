@@ -22,7 +22,7 @@ class System {
 public:
     virtual ~System() = default;
 
-    // returning kExit ends the scene this system is in
+    // returning kExit pops this scene, so use kExit or PopScene but not both
     virtual tSystemReturn Run(EngineView<Components...>* engine,
                               SceneView<Components...>* scene) = 0;
     virtual const std::string& GetName() const = 0;
