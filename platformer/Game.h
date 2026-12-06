@@ -10,7 +10,8 @@
         ECSEngine::CameraFollowerComponent, ECSEngine::InputComponent,                         \
         ECSEngine::GravityComponent, ECSEngine::CameraShakeComponent,                          \
         ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,                                \
-        ECSEngine::ParallaxComponent, ECSEngine::ParticleComponent
+        ECSEngine::ParallaxComponent, ECSEngine::ParticleComponent, ECSEngine::LightComponent, \
+        ECSEngine::FlockComponent
 
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 using Scene = ECSEngine::SceneView<COMPONENTS>;
