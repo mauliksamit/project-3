@@ -46,8 +46,8 @@ struct SpriteComponent {
     int frameTimer = 0;
     std::size_t currentFrame = 0;
     bool loop = true;
-    // only animate while moving sideways, show frames[0] when stopped
-    bool onlyWhileMoving = false;
+    // only animate while moving sideways on the ground, show frames[0] otherwise
+    bool onlyWhileWalking = false;
 };
 
 }  // namespace ECSEngine

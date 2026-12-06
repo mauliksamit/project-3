@@ -98,7 +98,7 @@ int main(int argc, char* argv[]) {
     ECSEngine::EntityID player =
         ECSEngine::CreatePlayer(game.get(), ECSEngine::Point2D(13 * kTile, 9 * kTile), playerSprite);
 
-    // walk cycle is stand, step, stand, other step and only plays while moving
+    // walk cycle is stand, step, stand, other step and only plays while walking
     ECSEngine::SpriteID walkStepA =
         sprites.RegisterTexture(gResourcePath + kCharacterSheet, kPlayerStepA);
     ECSEngine::SpriteID walkStepB =
@@ -106,7 +106,7 @@ int main(int argc, char* argv[]) {
     auto& playerSpriteComponent = em.GetComponent<ECSEngine::SpriteComponent>(player);
     playerSpriteComponent.frames = {playerSprite, walkStepA, playerSprite, walkStepB};
     playerSpriteComponent.frameTime = 8;
-    playerSpriteComponent.onlyWhileMoving = true;
+    playerSpriteComponent.onlyWhileWalking = true;
 
     // The map has no star past the spike walls, so add one between columns 50 and 53
     ECSEngine::CreateStar(game.get(), ECSEngine::Point2D(51.5f * kTile, 10.0f * kTile),

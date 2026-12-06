@@ -2,6 +2,7 @@
 
 #include <cmath>
 
+#include "CollisionComponent.h"
 #include "ECSEngine.h"
 #include "MovementComponent.h"
 #include "SpriteComponent.h"
@@ -33,7 +34,7 @@ public:
                 continue;
             }
 
-            if (sprite.onlyWhileMoving && !IsMoving(entityManager, spriteStorage.mOwner[slot])) {
+            if (sprite.onlyWhileWalking && !IsWalking(entityManager, spriteStorage.mOwner[slot])) {
                 sprite.frameTimer = 0;
                 sprite.currentFrame = 0;
                 sprite.textureID = sprite.frames[0];
@@ -59,8 +60,13 @@ public:
     }
 
 private:
-    bool IsMoving(EntityManager<Components...>& entityManager, EntityID entity) {
+    bool IsWalking(EntityManager<Components...>& entityManager, EntityID entity) {
         if (!entityManager.template HasComponent<MovementComponent>(entity)) {
+            return false;
+        }
+        // in the air doesnt count otherwise it keeps walking during a jump
+        if (entityManager.template HasComponent<CollisionComponent>(entity) &&
+            !entityManager.template GetComponent<CollisionComponent>(entity).onGround) {
             return false;
         }
         float speedX = entityManager.template GetComponent<MovementComponent>(entity).velocity.x;
