@@ -3,11 +3,14 @@
 #include <array>
 #include <cmath>
 #include <string>
+#include <vector>
 
 #include "CollisionComponent.h"
 #include "Entity.h"
+#include "FlockComponent.h"
 #include "GravityComponent.h"
 #include "InputComponent.h"
+#include "LightComponent.h"
 #include "LocationComponent.h"
 #include "MovementComponent.h"
 #include "ParticleComponent.h"
@@ -30,6 +33,10 @@ inline constexpr float kPlayerGravity = 0.6f;  // base value, GravitySystem scal
 inline constexpr float kPlayerSize = 64.0f;
 inline constexpr float kDigitSize = 40.0f;
 inline constexpr float kParticleSize = 8.0f;
+inline constexpr float kFlySize = 48.0f;
+inline constexpr float kFlockStartRadius = 60.0f;
+inline constexpr float kFlockStartSpeed = 2.0f;
+inline constexpr int kFlyFrameTime = 4;
 
 // Decoration only: location + sprite, no collision.
 template <typename... Components>
@@ -137,6 +144,45 @@ void SpawnParticles(SceneView<Components...>* scene, const Point2D& center, int 
         em.AddComponent(id, SpriteComponent{sprite, Rect(0, 0, kParticleSize, kParticleSize), true,
                                             kLayerForeground});
         em.AddComponent(id, ParticleComponent{lifetime, lifetime});
+    }
+}
+
+// black overlay with a hole around the light, needs LightSystem
+// sprite must be fully solid, only its alpha is used
+template <typename... Components>
+EntityID CreateDarkness(SceneView<Components...>* scene, SpriteID sprite) {
+    auto& em = scene->GetEntityManager();
+    EntityID id = em.CreateEntity("darkness");
+    em.AddComponent(id, LocationComponent{Point2D(0.0f, 0.0f)});
+    SpriteComponent darknessSprite{sprite, scene->GetWindowManager().GetWindowBounds(), false,
+                                   kLayerForeground};
+    darknessSprite.shader = kDarknessShader;
+    em.AddComponent(id, darknessSprite);
+    return id;
+}
+
+// flyCount flies around center, needs FlockingSystem
+// flyFrames cant be empty
+template <typename... Components>
+void CreateFlock(SceneView<Components...>* scene, const Point2D& center, int flyCount,
+                 const std::vector<SpriteID>& flyFrames, const Rect& bounds) {
+    auto& em = scene->GetEntityManager();
+    FlockComponent flock;
+    flock.bounds = bounds;
+    for (int flyIndex = 0; flyIndex < flyCount; ++flyIndex) {
+        float angle = 2.0f * kPi * static_cast<float>(flyIndex) / static_cast<float>(flyCount);
+        Point2D direction(std::cos(angle), std::sin(angle));
+        EntityID id = em.CreateEntity("fly");
+        em.AddComponent(id, LocationComponent{center + direction * kFlockStartRadius});
+        // start sideways so they dont fly straight out
+        Point2D sideways(-direction.y, direction.x);
+        em.AddComponent(id, MovementComponent{sideways * kFlockStartSpeed});
+        SpriteComponent flySprite{flyFrames[0], Rect(0, 0, kFlySize, kFlySize), true,
+                                  kLayerWorld};
+        flySprite.frames = flyFrames;
+        flySprite.frameTime = kFlyFrameTime;
+        em.AddComponent(id, flySprite);
+        em.AddComponent(id, flock);
     }
 }
 

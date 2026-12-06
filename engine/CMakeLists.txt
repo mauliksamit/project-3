@@ -42,6 +42,8 @@ set(ECS_COMPONENT_FILES
     MovementComponent.h
     ParallaxComponent.h
     ParticleComponent.h
+    LightComponent.h
+    FlockComponent.h
     RespawnComponent.h
     ScoreComponent.h
     SpawnComponent.h
@@ -55,6 +57,8 @@ set(ECS_SYSTEM_FILES
     AnimationSystem.h
     ParallaxSystem.h
     ParticleSystem.h
+    LightSystem.h
+    FlockingSystem.h
     CollisionSystem.h
     CollisionLateSystem.h
     SpawnSystem.h
