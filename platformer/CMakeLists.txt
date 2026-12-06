@@ -1,7 +1,10 @@
 add_executable(${PROJECT_NAME}
     main.cpp
     Game.h
+    GameContext.h Assets.cpp
+    Levels.h Levels.cpp
     MapLoader.h MapLoader.cpp
+    Screens.h Screens.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_SOURCE_DIR}/engine)
