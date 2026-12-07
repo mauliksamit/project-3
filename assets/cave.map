@@ -1,0 +1,32 @@
+dictionary 2
+S spritesheet-tiles-default.png 0 64 64 64 0 0 64 64
+x spritesheet-tiles-default.png 1024 960 64 64 -1 10 66 44
+e spritesheet-enemies-default.png 128 128 64 64 0 0 64 64
+( spritesheet-tiles-default.png 576 384 64 64 0 0 64 64
+T spritesheet-tiles-default.png 576 448 64 64 0 0 64 64
+) spritesheet-tiles-default.png 576 320 64 64 0 0 64 64
+[ spritesheet-tiles-default.png 576 576 64 64 0 0 64 64
+X spritesheet-tiles-default.png 576 640 64 64 0 0 64 64
+] spritesheet-tiles-default.png 576 512 64 64 0 0 64 64
+n spritesheet-tiles-default.png 512 320 64 64 0 0 64 64
+H spritesheet-tiles-default.png 512 384 64 64 0 0 64 64
+U spritesheet-tiles-default.png 512 448 64 64 0 0 64 64
+< spritesheet-tiles-default.png 576 128 64 64 0 0 64 64
+- spritesheet-tiles-default.png 576 64 64 64 0 0 64 64
+> spritesheet-tiles-default.png 576 0 64 64 0 0 64 64
+_ spritesheet-tiles-default.png 576 832 64 64 0 0 64 64
+map origin 0 0 tile 64 64 size 160 14
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+X_____H_____________H______H___________H______H___________H_______H____________H______H_____H______H_______H________H_________H__________H__________H_______H__X
+].....H.............U......H...........H......U...........H.......H............U......H.....H......H.......U........H.........H..........U..........H.......H..[
+].....U....................H...........U..................H.......U...................U.....H......U................H.........U.....................U.......H..[
+]..........................U..............................U.S.......................S.......U.......................U..............S........................U..[
+]..............................................................................................................................................................[
+].......................................................................................<->....................................................................[
+]................................................................................<--->.....................................<->...................n.............[
+]..................<-->............................................e.........n................................n....................e.............H.............[
+]...............................<>........n.........<->.......(TTTTTTT)......H................................H.......<->.......(TTTTTT).........H.............[
+].......................e.............e...U....e..............[XXXXXXX]......U..e........e........e.........e.U..e..............[XXXXXX]......e..U..e........e.[
+]TTTTTTTTTT)...(TTTTTTTTTTTTTT)....(TTTTTTTTTTTTTT).....(TTTT)[XXXXXXX]...(TTTTTTTTTTTTTTTTTTTTTTTTT)...(TTTTTTTTTT)............[XXXXXX]...(TTTTTTTTTT)...(TTTT[
+]XXXXXXXXXX]...[XXXXXXXXXXXXXX]....[XXXXXXXXXXXXXX].....[XXXX][XXXXXXX]...[XXXXXXXXXXXXXXXXXXXXXXXXX]...[XXXXXXXXXX]............[XXXXXX]...[XXXXXXXXXX]...[XXXX[
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx

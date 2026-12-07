@@ -1,0 +1,7 @@
+dictionary 1
+h spritesheet-backgrounds-clear.png 512 512 256 256
+g spritesheet-backgrounds-clear.png 0 768 256 256
+map origin -1024 256 tile 256 256 size 34 3
+hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+gggggggggggggggggggggggggggggggggg
+gggggggggggggggggggggggggggggggggg

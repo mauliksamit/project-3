@@ -7,10 +7,12 @@
 #include "CollisionLateSystem.h"
 #include "CollisionSystem.h"
 #include "EnemySystem.h"
+#include "FlockingSystem.h"
 #include "GameObjects.h"
 #include "GravitySystem.h"
 #include "InputSystem.h"
 #include "LevelFlowSystem.h"
+#include "LightSystem.h"
 #include "LivesSystem.h"
 #include "MapLoader.h"
 #include "MovementSystem.h"
@@ -23,6 +25,54 @@
 
 using ECSEngine::Point2D;
 using ECSEngine::Rect;
+
+namespace {
+
+const char* kEnemySheet = "spritesheet-enemies-default.png";
+const char* kBackgroundSheet = "spritesheet-backgrounds-default.png";
+const Rect kFlyWingsUp(320, 128, 64, 64);
+const Rect kFlyWingsDown(320, 192, 64, 64);
+const Rect kSolidSource(0, 0, 256, 256);  // plain tan square, the darkness only uses its alpha
+constexpr float kCaveLightRadius = 250.0f;
+constexpr int kFliesPerFlock = 8;
+
+// the player is the only entity with an InputComponent in a level
+ECSEngine::EntityID FindPlayer(Scene& scene) {
+    auto& inputStorage = scene.GetEntityManager().GetComponentStorage<ECSEngine::InputComponent>();
+    for (std::size_t slot = 0; slot < inputStorage.mStorage.size(); ++slot) {
+        if (inputStorage.mValid[slot]) {
+            return inputStorage.mOwner[slot];
+        }
+    }
+    return 0;
+}
+
+void AddCaveLight(GameContext& game, Scene& scene) {
+    ECSEngine::SpriteID darknessSprite = game.engine.GetSpriteManager().RegisterTexture(
+        game.resourcePath + kBackgroundSheet, kSolidSource);
+    ECSEngine::CreateDarkness(&scene, darknessSprite);
+    ECSEngine::LightComponent playerLight;
+    playerLight.radius = kCaveLightRadius;
+    scene.GetEntityManager().AddComponent(FindPlayer(scene), playerLight);
+    scene.GetSystemManager().AddSystem(std::make_unique<ECSEngine::LightSystem<COMPONENTS>>());
+}
+
+void AddFlies(GameContext& game, Scene& scene) {
+    auto& spriteManager = game.engine.GetSpriteManager();
+    std::vector<ECSEngine::SpriteID> flyFrames = {
+        spriteManager.RegisterTexture(game.resourcePath + kEnemySheet, kFlyWingsUp),
+        spriteManager.RegisterTexture(game.resourcePath + kEnemySheet, kFlyWingsDown)};
+    ECSEngine::CreateFlock(&scene, Point2D(25.0f * kTile, 3.0f * kTile), kFliesPerFlock, flyFrames,
+                           Rect(14.0f * kTile, 1.0f * kTile, 26.0f * kTile, 4.0f * kTile));
+    ECSEngine::CreateFlock(&scene, Point2D(70.0f * kTile, 3.0f * kTile), kFliesPerFlock, flyFrames,
+                           Rect(56.0f * kTile, 1.0f * kTile, 30.0f * kTile, 4.0f * kTile));
+    ECSEngine::CreateFlock(&scene, Point2D(150.0f * kTile, 3.0f * kTile), kFliesPerFlock, flyFrames,
+                           Rect(130.0f * kTile, 1.0f * kTile, 40.0f * kTile, 4.0f * kTile));
+    scene.GetSystemManager().AddSystem(
+        std::make_unique<ECSEngine::FlockingSystem<COMPONENTS>>());
+}
+
+}  // namespace
 
 const std::vector<LevelDef>& Levels() {
     static const std::vector<LevelDef> levels = {
@@ -39,6 +89,41 @@ const std::vector<LevelDef>& Levels() {
             .extraStars = {Point2D(51.5f, 10.0f)},
             .shaders = {},
             .beforeMovement = nullptr,
+            .beforeDrawing = nullptr,
+        },
+        {
+            .name = "Cave",
+            .worldMap = "cave.map",
+            .background = {{"cave_sky.map", ECSEngine::kLayerBackFar, 0.1f},
+                           {"cave_far.map", ECSEngine::kLayerBackFar, 0.1f},
+                           {"cave_mid.map", ECSEngine::kLayerBackMid, 0.3f},
+                           {"cave_near.map", ECSEngine::kLayerBackNear, 0.6f}},
+            .tilesWide = 160,
+            .tilesHigh = 14,
+            .playerStart = Point2D(3.0f, 9.0f),
+            .extraStars = {Point2D(20.5f, 7.0f), Point2D(32.5f, 8.0f), Point2D(53.0f, 8.0f),
+                           Point2D(83.0f, 6.0f), Point2D(89.0f, 5.0f), Point2D(119.0f, 8.0f),
+                           Point2D(124.0f, 6.0f), Point2D(145.0f, 6.0f)},
+            .shaders = {{"shaders/darkness.frag", ECSEngine::kDarknessShader}},
+            .beforeMovement = nullptr,
+            .beforeDrawing = AddCaveLight,
+        },
+        {
+            .name = "Pink",
+            .worldMap = "pink.map",
+            .background = {{"pink_sky.map", ECSEngine::kLayerBackFar, 0.1f},
+                           {"pink_far.map", ECSEngine::kLayerBackFar, 0.1f},
+                           {"pink_mid.map", ECSEngine::kLayerBackMid, 0.3f},
+                           {"pink_near.map", ECSEngine::kLayerBackNear, 0.6f}},
+            .tilesWide = 220,
+            .tilesHigh = 14,
+            .playerStart = Point2D(3.0f, 9.0f),
+            .extraStars = {Point2D(14.5f, 8.0f), Point2D(20.5f, 6.0f), Point2D(35.5f, 5.0f),
+                           Point2D(59.5f, 4.0f), Point2D(64.5f, 4.0f), Point2D(78.0f, 5.0f),
+                           Point2D(109.0f, 6.0f), Point2D(114.5f, 3.0f), Point2D(146.5f, 7.0f),
+                           Point2D(167.0f, 4.0f), Point2D(199.0f, 5.0f)},
+            .shaders = {},
+            .beforeMovement = AddFlies,
             .beforeDrawing = nullptr,
         },
     };
