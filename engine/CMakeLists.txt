@@ -28,6 +28,7 @@ set(ECS_ENGINE_FILES
     Entity.h
     MathUtil.h
     Keyboard.h
+    RunState.h
 )
 
 set(ECS_COMPONENT_FILES
@@ -65,6 +66,8 @@ set(ECS_SYSTEM_FILES
     MovementSystem.h
     GravitySystem.h
     InputSystem.h
+    LevelFlowSystem.h
+    MenuSystem.h
 )
 
 set(ECS_MANAGER_FILES
