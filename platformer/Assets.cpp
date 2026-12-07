@@ -18,6 +18,8 @@ const ECSEngine::Rect kHeartFullSource(832, 0, 64, 64);
 const ECSEngine::Rect kHeartEmptySource(768, 1088, 64, 64);
 const ECSEngine::Rect kHurtParticleSource(896, 64, 64, 64);   // pink gem
 const ECSEngine::Rect kStompParticleSource(896, 128, 64, 64); // blue gem
+const ECSEngine::Rect kDoorClosedSource(960, 128, 64, 128);  // blue door with a keyhole
+const ECSEngine::Rect kDoorOpenSource(960, 0, 64, 128);      // open doorway
 const ECSEngine::Rect kScreenBackgroundSource(0, 256, 256, 256);  // plain sky blue
 const ECSEngine::Rect kBannerSource(0, 0, kBannerWidth, kBannerHeight);
 
@@ -36,6 +38,7 @@ GameSprites LoadSharedAssets(Engine& engine, const std::string& path) {
     sounds.RegisterSound(path + "footstep_snow_001.ogg", ECSEngine::kSoundWallSlide);
     sounds.RegisterSound(path + "error_008.ogg", ECSEngine::kSoundHurt);
     sounds.RegisterSound(path + "sfx_jump-high.ogg", ECSEngine::kSoundStomp);
+    sounds.RegisterSound(path + "laserLarge_000.ogg", ECSEngine::kSoundDoor);
 
     auto& sprites = engine.GetSpriteManager();
     GameSprites s;
@@ -47,6 +50,8 @@ GameSprites LoadSharedAssets(Engine& engine, const std::string& path) {
     s.heartEmpty = sprites.RegisterTexture(path + kTileSheet, kHeartEmptySource);
     s.hurtParticle = sprites.RegisterTexture(path + kTileSheet, kHurtParticleSource);
     s.stompParticle = sprites.RegisterTexture(path + kTileSheet, kStompParticleSource);
+    s.doorClosed = sprites.RegisterTexture(path + kTileSheet, kDoorClosedSource);
+    s.doorOpen = sprites.RegisterTexture(path + kTileSheet, kDoorOpenSource);
     s.enemyWalk = {sprites.RegisterTexture(path + kEnemySheet, kEnemyWalkA),
                    sprites.RegisterTexture(path + kEnemySheet, kEnemyWalkB)};
     s.player = sprites.RegisterTexture(path + kCharacterSheet, kPlayerSource);
@@ -57,5 +62,6 @@ GameSprites LoadSharedAssets(Engine& engine, const std::string& path) {
     s.bannerTitle = sprites.RegisterTexture(path + "ui_title.png", kBannerSource);
     s.bannerGameOver = sprites.RegisterTexture(path + "ui_game_over.png", kBannerSource);
     s.bannerWin = sprites.RegisterTexture(path + "ui_win.png", kBannerSource);
+    s.bannerPause = sprites.RegisterTexture(path + "ui_paused.png", kBannerSource);
     return s;
 }

@@ -10,6 +10,7 @@
 #include "CameraShakeComponent.h"
 #include "CollisionComponent.h"
 #include "Constants.h"
+#include "DoorComponent.h"
 #include "EnemyComponent.h"
 #include "EntityManager.h"
 #include "FlockComponent.h"

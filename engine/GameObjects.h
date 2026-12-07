@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "CollisionComponent.h"
+#include "DoorComponent.h"
 #include "EnemyComponent.h"
 #include "Entity.h"
 #include "FlockComponent.h"
@@ -43,6 +44,8 @@ inline constexpr float kEnemySize = 64.0f;
 inline constexpr float kEnemyGravity = 0.6f;
 inline constexpr float kEnemySpeed = 2.5f;
 inline constexpr float kHeartSize = 40.0f;
+inline constexpr float kDoorWidth = 64.0f;   // two tiles tall
+inline constexpr float kDoorHeight = 128.0f;
 
 // Decoration only: location + sprite, no collision.
 template <typename... Components>
@@ -131,6 +134,20 @@ EntityID CreateEnemy(SceneView<Components...>* scene, const Point2D& pos,
     em.AddComponent(id, sprite);
     em.AddComponent(id, CollisionComponent::Enemy(Rect(6, 24, 52, 40)));
     em.AddComponent(id, EnemyComponent{kEnemySpeed, -1.0f, true});
+    return id;
+}
+
+// Level exit, starts closed. pos is the top-left of the top tile. No collision, the player
+// walks into it and DoorSystem checks the overlap.
+template <typename... Components>
+EntityID CreateDoor(SceneView<Components...>* scene, const Point2D& pos, SpriteID closedSprite,
+                    SpriteID openSprite, int starsNeeded) {
+    auto& em = scene->GetEntityManager();
+    EntityID id = em.CreateEntity("door");
+    em.AddComponent(id, LocationComponent{pos});
+    em.AddComponent(id, SpriteComponent{closedSprite, Rect(0, 0, kDoorWidth, kDoorHeight), true,
+                                        kLayerWorld});
+    em.AddComponent(id, DoorComponent{starsNeeded, false, closedSprite, openSprite, 0});
     return id;
 }
 

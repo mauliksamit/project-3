@@ -1,0 +1,10 @@
+dictionary 1
+o spritesheet-backgrounds-clear.png 768 0 256 256
+w spritesheet-backgrounds-clear.png 256 0 256 256
+b spritesheet-backgrounds-clear.png 0 256 256 256
+map origin -1024 -256 tile 256 256 size 22 5
+wwwwwwwwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwwwwwwwww
+oooooooooooooooooooooo
+bbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbbbbbbbbb

@@ -1,4 +1,4 @@
-"""Makes the title, game over and win banners in assets/.
+"""Makes the title, game over, win and pause banners in assets/.
 
 The engine only draws sprites and there's no font in assets/, so the screen text is baked
 into images. Run from the repo root after changing the text:
@@ -22,6 +22,7 @@ BANNERS = {
     "ui_title.png": ("STAR DASH", "Enter to start   ·   Esc to quit"),
     "ui_game_over.png": ("GAME OVER", "Enter to go back to the title"),
     "ui_win.png": ("YOU WIN!", "Enter to go back to the title"),
+    "ui_paused.png": ("PAUSED", "Esc or P to resume   ·   Q to quit to title"),
 }
 
 

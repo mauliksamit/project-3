@@ -11,6 +11,9 @@ namespace {
 constexpr char kSpawnerChar = 'S';
 constexpr char kSpikeChar = 'x';
 constexpr char kEnemyChar = 'e';
+constexpr char kDoorChar = 'D';
+constexpr char kPlayerChar = 'P';
+constexpr char kStarChar = '*';
 
 struct TileDef {
     ECSEngine::SpriteID sprite = 0;
@@ -18,14 +21,14 @@ struct TileDef {
     ECSEngine::Rect box;  // relative to the tile's top-left
 };
 
-bool Fail(const std::string& file, const std::string& why) {
+MapInfo Fail(const std::string& file, const std::string& why) {
     std::cerr << "LoadMap(" << file << "): " << why << "\n";
-    return false;
+    return MapInfo{};
 }
 
 }  // namespace
 
-bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::string& file,
+MapInfo LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::string& file,
              const MapObjects& objects, uint8_t backgroundLayer, float scrollFactor) {
     using ECSEngine::Point2D;
     using ECSEngine::Rect;
@@ -73,6 +76,8 @@ bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::s
         return Fail(file, "bad 'map origin ... tile ... size ...' line");
     }
 
+    MapInfo info;
+    info.ok = true;
     std::string row;
     std::getline(in, row);  // rest of the header line
     const Rect bounds(0, 0, tileW, tileH);
@@ -100,11 +105,21 @@ bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::s
                 ECSEngine::CreateSpawner(&scene, pos, def.sprite, bounds, objects.star);
             } else if (key == kEnemyChar) {
                 ECSEngine::CreateEnemy(&scene, pos, objects.enemyFrames);
+            } else if (key == kDoorChar) {
+                ECSEngine::CreateDoor(&scene, pos, objects.doorClosed, objects.doorOpen,
+                                      objects.starsToOpenDoor);
+                info.hasDoor = true;
+            } else if (key == kPlayerChar) {
+                info.playerStart = pos;  // nothing to draw
+            } else if (key == kStarChar) {
+                const float inset = (tileW - ECSEngine::kStarSize) / 2;  // centre it in the tile
+                ECSEngine::CreateStar(&scene, pos + Point2D(inset, inset), Point2D(0.0f, 0.0f),
+                                      objects.star);
             } else {
                 ECSEngine::CreateSolidTile(&scene, pos, def.sprite, bounds, def.box,
                                            key == kSpikeChar);
             }
         }
     }
-    return true;
+    return info;
 }

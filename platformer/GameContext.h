@@ -31,11 +31,14 @@ struct GameSprites {
     ECSEngine::SpriteID heartEmpty = 0;
     ECSEngine::SpriteID hurtParticle = 0;
     ECSEngine::SpriteID stompParticle = 0;
+    ECSEngine::SpriteID doorClosed = 0;
+    ECSEngine::SpriteID doorOpen = 0;
 
     ECSEngine::SpriteID screenBackground = 0;
     ECSEngine::SpriteID bannerTitle = 0;
     ECSEngine::SpriteID bannerGameOver = 0;
     ECSEngine::SpriteID bannerWin = 0;
+    ECSEngine::SpriteID bannerPause = 0;
 };
 
 // Everything the scene builders need. main.cpp owns it and it outlives engine.Run(),
