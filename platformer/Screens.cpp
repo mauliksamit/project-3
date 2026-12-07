@@ -1,6 +1,7 @@
 #include "Screens.h"
 
 #include "InputComponent.h"
+#include "Keyboard.h"
 #include "Levels.h"
 #include "LocationComponent.h"
 #include "MenuSystem.h"
@@ -9,10 +10,11 @@
 
 namespace {
 
-using Confirm = ECSEngine::MenuSystem<COMPONENTS>::tConfirm;
+using Menu = ECSEngine::MenuSystem<COMPONENTS>;
+using Confirm = Menu::tConfirm;
 
 std::shared_ptr<Scene> BuildScreen(GameContext& game, ECSEngine::SpriteID banner,
-                                   Confirm onConfirm) {
+                                   std::unique_ptr<Menu> menu) {
     using ECSEngine::Point2D;
     using ECSEngine::Rect;
 
@@ -40,7 +42,7 @@ std::shared_ptr<Scene> BuildScreen(GameContext& game, ECSEngine::SpriteID banner
     em.AddComponent(input, ECSEngine::InputComponent{});
 
     auto& sm = scene->GetSystemManager();
-    sm.AddSystem(std::make_unique<ECSEngine::MenuSystem<COMPONENTS>>(std::move(onConfirm)));
+    sm.AddSystem(std::move(menu));
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     return scene;
 }
@@ -51,6 +53,12 @@ void ReplaceWith(ECSEngine::EngineView<COMPONENTS>* engine, std::shared_ptr<Scen
     if (next) {
         engine->AddScene(next);
     }
+}
+
+// a screen where Enter or Space just calls onConfirm
+std::shared_ptr<Scene> BuildScreen(GameContext& game, ECSEngine::SpriteID banner,
+                                   Confirm onConfirm) {
+    return BuildScreen(game, banner, std::make_unique<Menu>(std::move(onConfirm)));
 }
 
 }  // namespace
@@ -70,4 +78,16 @@ std::shared_ptr<Scene> BuildGameOver(GameContext& game) {
 std::shared_ptr<Scene> BuildWin(GameContext& game) {
     return BuildScreen(game, game.sprites.bannerWin,
                        [&game](auto* engine) { ReplaceWith(engine, BuildTitle(game)); });
+}
+
+std::shared_ptr<Scene> BuildPause(GameContext& game) {
+    // Escape already pops the menu's scene, which brings the level back
+    auto resume = [](auto* engine) { engine->PopScene(); };
+    auto menu = std::make_unique<Menu>(resume);
+    menu->AddKey(ECSEngine::Key::P, resume);
+    menu->AddKey(ECSEngine::Key::Q, [&game](auto* engine) {
+        engine->PopScene();  // the level under this screen
+        ReplaceWith(engine, BuildTitle(game));
+    });
+    return BuildScreen(game, game.sprites.bannerPause, std::move(menu));
 }

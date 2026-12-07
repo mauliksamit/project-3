@@ -62,5 +62,6 @@ GameSprites LoadSharedAssets(Engine& engine, const std::string& path) {
     s.bannerTitle = sprites.RegisterTexture(path + "ui_title.png", kBannerSource);
     s.bannerGameOver = sprites.RegisterTexture(path + "ui_game_over.png", kBannerSource);
     s.bannerWin = sprites.RegisterTexture(path + "ui_win.png", kBannerSource);
+    s.bannerPause = sprites.RegisterTexture(path + "ui_paused.png", kBannerSource);
     return s;
 }

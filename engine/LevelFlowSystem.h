@@ -16,6 +16,8 @@ namespace ECSEngine {
 // Swaps to the next scene when a RunState flag gets set. Add it last so every other system
 // has already run this frame. The next scene comes from a callback, so the engine doesn't
 // need to know about the platformer's levels or screens.
+// Escape or P puts the pause scene on top. The level stays under it and doesn't update
+// until the pause scene is popped.
 // Debug keys: N finishes the level, K uses up all the lives.
 template <typename... Components>
 class LevelFlowSystem : public System<Components...> {
@@ -24,10 +26,11 @@ public:
     using tSceneFactory = std::function<tScenePtr()>;
 
     LevelFlowSystem(std::shared_ptr<RunState> run, tSceneFactory afterLevel,
-                    tSceneFactory afterGameOver)
+                    tSceneFactory afterGameOver, tSceneFactory pauseScreen)
         : mRun(std::move(run)),
           mAfterLevel(std::move(afterLevel)),
-          mAfterGameOver(std::move(afterGameOver)) {}
+          mAfterGameOver(std::move(afterGameOver)),
+          mPauseScreen(std::move(pauseScreen)) {}
 
     const std::string& GetName() const override {
         static std::string name("LevelFlowSystem");
@@ -36,7 +39,7 @@ public:
 
     tSystemReturn Run(EngineView<Components...>* engine,
                       SceneView<Components...>* scene) override {
-        HandleDebugKeys(scene);
+        bool pausePressed = HandleKeys(scene);
 
         if (mRun->outOfLives) {
             mRun->outOfLives = false;
@@ -44,6 +47,11 @@ public:
         } else if (mRun->levelComplete) {
             mRun->levelComplete = false;
             Replace(engine, mAfterLevel());
+        } else if (pausePressed) {
+            tScenePtr pause = mPauseScreen();
+            if (pause) {
+                engine->AddScene(pause);
+            }
         }
         return kContinue;
     }
@@ -58,7 +66,9 @@ private:
         }
     }
 
-    void HandleDebugKeys(SceneView<Components...>* scene) {
+    // returns true if Escape or P was just pressed
+    bool HandleKeys(SceneView<Components...>* scene) {
+        bool pausePressed = false;
         auto& inputs = scene->GetEntityManager().template GetComponentStorage<InputComponent>();
         for (std::size_t slot = 0; slot < inputs.mStorage.size(); ++slot) {
             if (!inputs.mValid[slot]) {
@@ -71,7 +81,11 @@ private:
             if (JustPressed(input, Key::K)) {
                 mRun->outOfLives = true;
             }
+            if (JustPressed(input, Key::Escape) || JustPressed(input, Key::P)) {
+                pausePressed = true;
+            }
         }
+        return pausePressed;
     }
 
     static bool JustPressed(const InputComponent& input, unsigned int key) {
@@ -81,6 +95,7 @@ private:
     std::shared_ptr<RunState> mRun;
     tSceneFactory mAfterLevel;
     tSceneFactory mAfterGameOver;
+    tSceneFactory mPauseScreen;
 };
 
 }  // namespace ECSEngine

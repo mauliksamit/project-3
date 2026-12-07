@@ -291,7 +291,8 @@ std::shared_ptr<Scene> BuildLevel(GameContext& game, std::size_t index) {
     sm.AddSystem(std::make_unique<ECSEngine::SpriteSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::SpawnSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::LevelFlowSystem<COMPONENTS>>(
-        game.run, [&game] { return AfterLevel(game); }, [&game] { return BuildGameOver(game); }));
+        game.run, [&game] { return AfterLevel(game); }, [&game] { return BuildGameOver(game); },
+        [&game] { return BuildPause(game); }));
 
     std::cout << "Level " << index + 1 << ": " << def.name << "\n";
     return scene;
