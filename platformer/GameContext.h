@@ -3,6 +3,7 @@
 #include <array>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "Game.h"
 #include "RunState.h"
@@ -24,6 +25,12 @@ struct GameSprites {
     ECSEngine::SpriteID playerStepA = 0;
     ECSEngine::SpriteID playerStepB = 0;
     std::array<ECSEngine::SpriteID, 10> digits{};
+
+    std::vector<ECSEngine::SpriteID> enemyWalk;  // walk cycle frames
+    ECSEngine::SpriteID heartFull = 0;
+    ECSEngine::SpriteID heartEmpty = 0;
+    ECSEngine::SpriteID hurtParticle = 0;
+    ECSEngine::SpriteID stompParticle = 0;
 
     ECSEngine::SpriteID screenBackground = 0;
     ECSEngine::SpriteID bannerTitle = 0;

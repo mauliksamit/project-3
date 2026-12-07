@@ -37,8 +37,10 @@ set(ECS_COMPONENT_FILES
     CameraFollowerComponent.h
     CameraShakeComponent.h
     CollisionComponent.h
+    EnemyComponent.h
     GravityComponent.h
     InputComponent.h
+    LivesComponent.h
     LocationComponent.h
     MovementComponent.h
     ParallaxComponent.h
@@ -68,6 +70,8 @@ set(ECS_SYSTEM_FILES
     InputSystem.h
     LevelFlowSystem.h
     MenuSystem.h
+    EnemySystem.h
+    LivesSystem.h
 )
 
 set(ECS_MANAGER_FILES

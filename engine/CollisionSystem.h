@@ -2,36 +2,56 @@
 
 #include <algorithm>
 #include <cmath>
+#include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "CameraComponent.h"
 #include "CameraShakeComponent.h"
 #include "CollisionComponent.h"
 #include "Constants.h"
+#include "GameObjects.h"
 #include "InputComponent.h"
 #include "LocationComponent.h"
 #include "MovementComponent.h"
 #include "RespawnComponent.h"
+#include "RunState.h"
 #include "ScoreComponent.h"
 #include "Scene.h"
 #include "SystemManager.h"
 
 namespace ECSEngine {
 
+// Particle sprites for CollisionSystem's bursts.
+struct CollisionEffects {
+    SpriteID starSparkle = 0;  // star picked up
+    SpriteID hurt = 0;         // player lost a life
+    SpriteID stomp = 0;        // enemy stomped
+};
+
 // Detects and resolves collisions after MovementSystem has moved everything.
 //
 // Dynamic vs static: the move from previousCollisionBox to the current box is replayed one
 // axis at a time (x first, then y), so an entity sliding down a wall never snags on the seam
 // between two wall tiles. Afterwards the contact flags are set by probing 1px around the box.
-// Dynamic vs dynamic: the player collects collectables, stars bounce off each other.
+// Dynamic vs dynamic: the player collects collectables, stomps enemies or gets hurt by them,
+// stars bounce off each other.
 //
-// Side effects: plays kSoundLand / kSoundStar, adds to ScoreComponent::score, starts a
-// CameraShakeComponent shake and removes collected entities (after all loops are done, since
-// removing invalidates component references).
+// Damage (spikes or an enemy's side) costs one RunState life and sends the player to its
+// RespawnComponent. At 0 lives it sets RunState::outOfLives instead and LevelFlowSystem
+// shows the game over screen.
+//
+// Side effects: plays sounds, adds to ScoreComponent::score, starts a CameraShakeComponent
+// shake, removes collected/stomped entities and spawns particle bursts. Removing and
+// spawning both wait until after all the loops, since either one can invalidate the
+// component references the loops hold.
 template <typename... Components>
 class CollisionSystem : public System<Components...> {
 public:
+    CollisionSystem(std::shared_ptr<RunState> run, CollisionEffects effects)
+        : mRun(std::move(run)), mEffects(effects) {}
+
     const std::string& GetName() const override {
         static std::string name("CollisionSystem");
         return name;
@@ -45,6 +65,7 @@ public:
         mStatics.clear();
         mDynamics.clear();
         mToRemove.clear();
+        mBursts.clear();
 
         // 1. split colliders and clear last frame's contact flags
         for (std::size_t i = 0; i < colliders.mStorage.size(); ++i) {
@@ -81,6 +102,12 @@ public:
         for (EntityID id : mToRemove) {
             em.RemoveEntity(id);
         }
+
+        // 5. particles, now that nothing holds a component reference
+        for (const Burst& burst : mBursts) {
+            SpawnParticles(scene, burst.center, burst.count, burst.sprite, burst.speed,
+                           burst.lifetime);
+        }
         return kContinue;
     }
 
@@ -97,12 +124,24 @@ private:
         Rect box;          // world space
     };
 
+    // a particle burst queued during the loops, spawned at the end of Run
+    struct Burst {
+        Point2D center;
+        SpriteID sprite;
+        int count;
+        float speed;
+        int lifetime;
+    };
+
     static constexpr float kShakeMinSpeed = 4.0f;   // slower hits don't shake the camera
     static constexpr float kShakeScale = 0.25f;     // shake px per px/frame of impact
     static constexpr float kShakeMax = 4.0f;
     static constexpr int kShakeFrames = 6;
     static constexpr float kLandSoundMinSpeed = 2.0f;
     static constexpr float kStopSpeed = 0.5f;       // bounces slower than this just stop
+    static constexpr float kStompBounce = 12.0f;    // upward speed after stomping an enemy
+    static constexpr float kStompSlack = 16.0f;     // px the player's feet can be below the
+                                                    // enemy's top last frame and still stomp
 
     Rect WorldBox(SceneView<Components...>* scene, EntityID id, const CollisionComponent& c) {
         return c.collisionBox.Translated(
@@ -167,13 +206,9 @@ private:
             hitY = true;
         }
 
-        // spikes: back to the respawn point
-
-        if (damaged && isPlayer && em.template HasComponent<RespawnComponent>(id)) {
-            location.loc = em.template GetComponent<RespawnComponent>(id).loc;
-            if (em.template HasComponent<MovementComponent>(id)) {
-                em.template GetComponent<MovementComponent>(id).velocity = Point2D(0.0f, 0.0f);
-            }
+        // spikes: lose a life and go back to the respawn point
+        if (damaged && isPlayer) {
+            HurtPlayer(engine, scene, id);
             return;
         }
 
@@ -248,8 +283,19 @@ private:
             Collect(engine, scene, a);
             return;
         }
+        if ((aIsPlayer && cb.isEnemy) || (bIsPlayer && ca.isEnemy)) {
+            const EntityID player = aIsPlayer ? a : b;
+            const EntityID enemy = aIsPlayer ? b : a;
+            const Rect& playerBefore = (aIsPlayer ? ca : cb).previousCollisionBox;
+            const Rect& enemyBox = aIsPlayer ? boxB : boxA;
+            PlayerTouchesEnemy(engine, scene, player, enemy, playerBefore, enemyBox);
+            return;
+        }
         if (aIsPlayer || bIsPlayer) {
             return;  // player walks through other dynamic things
+        }
+        if (ca.isEnemy || cb.isEnemy) {
+            return;  // stars and other enemies pass through enemies
         }
         if (!em.template HasComponent<MovementComponent>(a) ||
             !em.template HasComponent<MovementComponent>(b)) {
@@ -293,6 +339,7 @@ private:
     void Collect(EngineView<Components...>* engine, SceneView<Components...>* scene,
                  EntityID item) {
         mToRemove.push_back(item);
+        mBursts.push_back({CenterOf(scene, item), mEffects.starSparkle, 10, 3.0f, 25});
         engine->GetSoundManager().GetSound(kSoundStar).play();
         auto& scores = scene->GetEntityManager().template GetComponentStorage<ScoreComponent>();
         for (std::size_t i = 0; i < scores.mStorage.size(); ++i) {
@@ -301,6 +348,57 @@ private:
                 break;
             }
         }
+    }
+
+    // Landing on top of the enemy while falling kills it and bounces the player up.
+    // Touching it any other way hurts the player.
+    void PlayerTouchesEnemy(EngineView<Components...>* engine, SceneView<Components...>* scene,
+                            EntityID player, EntityID enemy, const Rect& playerBefore,
+                            const Rect& enemyBox) {
+        auto& em = scene->GetEntityManager();
+        Point2D& velocity = em.template GetComponent<MovementComponent>(player).velocity;
+        const bool wasAbove = playerBefore.Bottom() <= enemyBox.Top() + kStompSlack;
+        if (wasAbove && velocity.y > 0) {
+            mToRemove.push_back(enemy);
+            mBursts.push_back({enemyBox.Center(), mEffects.stomp, 12, 4.0f, 30});
+            velocity.y = -kStompBounce;
+            engine->GetSoundManager().GetSound(kSoundStomp).play();
+            return;
+        }
+        HurtPlayer(engine, scene, player);
+    }
+
+    // One life gone. With lives left the player goes back to its respawn point, otherwise
+    // outOfLives is set and the scene ends at the end of this frame.
+    // Only touches the Location/Movement values that already exist, so references stay valid.
+    void HurtPlayer(EngineView<Components...>* engine, SceneView<Components...>* scene,
+                    EntityID player) {
+        if (mRun->outOfLives) {
+            return;  // already out this frame, don't go below 0
+        }
+        auto& em = scene->GetEntityManager();
+        mBursts.push_back({CenterOf(scene, player), mEffects.hurt, 16, 5.0f, 35});
+        engine->GetSoundManager().GetSound(kSoundHurt).play();
+
+        mRun->lives -= 1;
+        if (mRun->lives <= 0) {
+            mRun->lives = 0;
+            mRun->outOfLives = true;
+            return;
+        }
+        if (em.template HasComponent<RespawnComponent>(player)) {
+            em.template GetComponent<LocationComponent>(player).loc =
+                em.template GetComponent<RespawnComponent>(player).loc;
+        }
+        if (em.template HasComponent<MovementComponent>(player)) {
+            em.template GetComponent<MovementComponent>(player).velocity = Point2D(0.0f, 0.0f);
+        }
+    }
+
+    // centre of the entity's collision box in world space
+    Point2D CenterOf(SceneView<Components...>* scene, EntityID id) {
+        auto& em = scene->GetEntityManager();
+        return WorldBox(scene, id, em.template GetComponent<CollisionComponent>(id)).Center();
     }
 
     // Adds (or resets) a CameraShakeComponent on every camera, so main.cpp doesn't have to add
@@ -324,6 +422,9 @@ private:
     std::vector<StaticInfo> mStatics;
     std::vector<DynamicInfo> mDynamics;
     std::vector<EntityID> mToRemove;
+    std::vector<Burst> mBursts;
+    std::shared_ptr<RunState> mRun;
+    CollisionEffects mEffects;
 };
 
 }  // namespace ECSEngine
