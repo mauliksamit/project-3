@@ -89,7 +89,8 @@ const std::vector<LevelDef>& Levels() {
             // running, jumping over gaps, one wall-jump shaft
             .name = "Desert",
             .worldMap = "desert.map",
-            .background = {{"desert_far.map", ECSEngine::kLayerBackFar, 0.1f},
+            .background = {{"desert_back.map", ECSEngine::kLayerBackFar, 0.1f},
+                           {"desert_far.map", ECSEngine::kLayerBackFar, 0.1f},
                            {"desert_mid.map", ECSEngine::kLayerBackMid, 0.3f},
                            {"desert_sky.map", ECSEngine::kLayerBackNear, 0.6f}},
             .tilesWide = 96,
@@ -150,7 +151,7 @@ const std::vector<LevelDef>& Levels() {
             .starsToOpenDoor = 12,
             .extraStars = {Point2D(14.5f, 8.0f), Point2D(20.5f, 6.0f), Point2D(35.5f, 5.0f),
                            Point2D(59.5f, 4.0f), Point2D(64.5f, 4.0f), Point2D(78.0f, 5.0f),
-                           Point2D(109.0f, 6.0f), Point2D(114.5f, 3.0f), Point2D(146.5f, 7.0f),
+                           Point2D(109.0f, 6.0f), Point2D(114.5f, 3.0f), Point2D(146.5f, 6.0f),
                            Point2D(167.0f, 4.0f), Point2D(199.0f, 5.0f)},
             .shaders = {},
             .beforeMovement = AddFlies,
