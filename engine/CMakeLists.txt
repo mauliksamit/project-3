@@ -37,6 +37,7 @@ set(ECS_COMPONENT_FILES
     CameraFollowerComponent.h
     CameraShakeComponent.h
     CollisionComponent.h
+    DoorComponent.h
     EnemyComponent.h
     GravityComponent.h
     InputComponent.h
@@ -72,6 +73,7 @@ set(ECS_SYSTEM_FILES
     MenuSystem.h
     EnemySystem.h
     LivesSystem.h
+    DoorSystem.h
 )
 
 set(ECS_MANAGER_FILES

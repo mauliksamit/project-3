@@ -11,7 +11,8 @@
         ECSEngine::GravityComponent, ECSEngine::CameraShakeComponent,                          \
         ECSEngine::ScoreComponent, ECSEngine::RespawnComponent,                                \
         ECSEngine::ParallaxComponent, ECSEngine::ParticleComponent, ECSEngine::LightComponent, \
-        ECSEngine::FlockComponent, ECSEngine::EnemyComponent, ECSEngine::LivesComponent
+        ECSEngine::FlockComponent, ECSEngine::EnemyComponent, ECSEngine::LivesComponent,       \
+        ECSEngine::DoorComponent
 
 using Engine = ECSEngine::ECSEngine<COMPONENTS>;
 using Scene = ECSEngine::SceneView<COMPONENTS>;

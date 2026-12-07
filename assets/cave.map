@@ -15,6 +15,7 @@ U spritesheet-tiles-default.png 512 448 64 64 0 0 64 64
 - spritesheet-tiles-default.png 576 64 64 64 0 0 64 64
 > spritesheet-tiles-default.png 576 0 64 64 0 0 64 64
 _ spritesheet-tiles-default.png 576 832 64 64 0 0 64 64
+D spritesheet-tiles-default.png 960 128 64 64 0 0 64 64
 map origin 0 0 tile 64 64 size 160 14
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 X_____H_____________H______H___________H______H___________H_______H____________H______H_____H______H_______H________H_________H__________H__________H_______H__X
@@ -25,7 +26,7 @@ X_____H_____________H______H___________H______H___________H_______H____________H
 ].......................................................................................<->....................................................................[
 ]................................................................................<--->.....................................<->...................n.............[
 ]..................<-->............................................e.........n................................n....................e.............H.............[
-]...............................<>........n.........<->.......(TTTTTTT)......H................................H.......<->.......(TTTTTT).........H.............[
+]...............................<>........n.........<->.......(TTTTTTT)......H................................H.......<->.......(TTTTTT).........H..........D..[
 ].......................e.............e...U....e..............[XXXXXXX]......U..e........e........e.........e.U..e..............[XXXXXX]......e..U..e........e.[
 ]TTTTTTTTTT)...(TTTTTTTTTTTTTT)....(TTTTTTTTTTTTTT).....(TTTT)[XXXXXXX]...(TTTTTTTTTTTTTTTTTTTTTTTTT)...(TTTTTTTTTT)............[XXXXXX]...(TTTTTTTTTT)...(TTTT[
 ]XXXXXXXXXX]...[XXXXXXXXXXXXXX]....[XXXXXXXXXXXXXX].....[XXXX][XXXXXXX]...[XXXXXXXXXXXXXXXXXXXXXXXXX]...[XXXXXXXXXX]............[XXXXXX]...[XXXXXXXXXX]...[XXXX[

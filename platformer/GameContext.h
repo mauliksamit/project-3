@@ -31,6 +31,8 @@ struct GameSprites {
     ECSEngine::SpriteID heartEmpty = 0;
     ECSEngine::SpriteID hurtParticle = 0;
     ECSEngine::SpriteID stompParticle = 0;
+    ECSEngine::SpriteID doorClosed = 0;
+    ECSEngine::SpriteID doorOpen = 0;
 
     ECSEngine::SpriteID screenBackground = 0;
     ECSEngine::SpriteID bannerTitle = 0;
