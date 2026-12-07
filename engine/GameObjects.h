@@ -6,11 +6,13 @@
 #include <vector>
 
 #include "CollisionComponent.h"
+#include "EnemyComponent.h"
 #include "Entity.h"
 #include "FlockComponent.h"
 #include "GravityComponent.h"
 #include "InputComponent.h"
 #include "LightComponent.h"
+#include "LivesComponent.h"
 #include "LocationComponent.h"
 #include "MovementComponent.h"
 #include "ParticleComponent.h"
@@ -37,6 +39,10 @@ inline constexpr float kFlySize = 48.0f;
 inline constexpr float kFlockStartRadius = 60.0f;
 inline constexpr float kFlockStartSpeed = 2.0f;
 inline constexpr int kFlyFrameTime = 4;
+inline constexpr float kEnemySize = 64.0f;
+inline constexpr float kEnemyGravity = 0.6f;
+inline constexpr float kEnemySpeed = 2.5f;
+inline constexpr float kHeartSize = 40.0f;
 
 // Decoration only: location + sprite, no collision.
 template <typename... Components>
@@ -105,6 +111,48 @@ EntityID CreatePlayer(SceneView<Components...>* scene, const Point2D& pos, Sprit
     em.AddComponent(id, CollisionComponent::Dynamic(Rect(14, 8, 36, 56)));
     em.AddComponent(id, InputComponent{});
     em.AddComponent(id, RespawnComponent{pos});
+    return id;
+}
+
+// Walking enemy that starts out going left. frames is its walk cycle.
+// The collision box only covers the body, the top of the sprite is empty.
+template <typename... Components>
+EntityID CreateEnemy(SceneView<Components...>* scene, const Point2D& pos,
+                     const std::vector<SpriteID>& frames) {
+    auto& em = scene->GetEntityManager();
+    EntityID id = em.CreateEntity("enemy");
+    em.AddComponent(id, LocationComponent{pos});
+    em.AddComponent(id, MovementComponent{Point2D(-kEnemySpeed, 0.0f)});
+    em.AddComponent(id, GravityComponent(Point2D(0.0f, kEnemyGravity)));
+    SpriteComponent sprite{frames.empty() ? SpriteID{0} : frames[0],
+                           Rect(0, 0, kEnemySize, kEnemySize), true, kLayerWorld};
+    sprite.frames = frames;
+    sprite.frameTime = 10;
+    em.AddComponent(id, sprite);
+    em.AddComponent(id, CollisionComponent::Enemy(Rect(6, 24, 52, 40)));
+    em.AddComponent(id, EnemyComponent{kEnemySpeed, -1.0f, true});
+    return id;
+}
+
+// Lives entity plus one screen-space heart per life. screenPos is the top-left of the first
+// heart in window pixels. LivesSystem picks full or empty for each heart.
+template <typename... Components>
+EntityID CreateLivesDisplay(SceneView<Components...>* scene, SpriteID fullSprite,
+                            SpriteID emptySprite, const Point2D& screenPos) {
+    auto& em = scene->GetEntityManager();
+    LivesComponent lives;
+    lives.fullSprite = fullSprite;
+    lives.emptySprite = emptySprite;
+    for (std::size_t i = 0; i < LivesComponent::kNumHearts; ++i) {
+        EntityID heart = em.CreateEntity("heart");
+        Point2D heartPos(screenPos.x + static_cast<float>(i) * (kHeartSize + 4.0f), screenPos.y);
+        em.AddComponent(heart, LocationComponent{heartPos});
+        em.AddComponent(heart, SpriteComponent{fullSprite, Rect(0, 0, kHeartSize, kHeartSize),
+                                               false, kLayerHUD});
+        lives.heartID[i] = heart;
+    }
+    EntityID id = em.CreateEntity("lives");
+    em.AddComponent(id, lives);
     return id;
 }
 

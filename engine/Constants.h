@@ -10,5 +10,7 @@ inline constexpr const char* kSoundJump = "jump";
 inline constexpr const char* kSoundLand = "land";
 inline constexpr const char* kSoundStar = "star";
 inline constexpr const char* kSoundWallSlide = "wallSlide";
+inline constexpr const char* kSoundHurt = "hurt";
+inline constexpr const char* kSoundStomp = "stomp";
 
 }  // namespace ECSEngine

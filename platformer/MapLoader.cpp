@@ -10,6 +10,7 @@ namespace {
 
 constexpr char kSpawnerChar = 'S';
 constexpr char kSpikeChar = 'x';
+constexpr char kEnemyChar = 'e';
 
 struct TileDef {
     ECSEngine::SpriteID sprite = 0;
@@ -25,7 +26,7 @@ bool Fail(const std::string& file, const std::string& why) {
 }  // namespace
 
 bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::string& file,
-             ECSEngine::SpriteID starSprite, uint8_t backgroundLayer, float scrollFactor) {
+             const MapObjects& objects, uint8_t backgroundLayer, float scrollFactor) {
     using ECSEngine::Point2D;
     using ECSEngine::Rect;
 
@@ -96,7 +97,9 @@ bool LoadMap(Engine& engine, Scene& scene, const std::string& path, const std::s
                         tileID, ECSEngine::ParallaxComponent{scrollFactor});
                 }
             } else if (key == kSpawnerChar) {
-                ECSEngine::CreateSpawner(&scene, pos, def.sprite, bounds, starSprite);
+                ECSEngine::CreateSpawner(&scene, pos, def.sprite, bounds, objects.star);
+            } else if (key == kEnemyChar) {
+                ECSEngine::CreateEnemy(&scene, pos, objects.enemyFrames);
             } else {
                 ECSEngine::CreateSolidTile(&scene, pos, def.sprite, bounds, def.box,
                                            key == kSpikeChar);

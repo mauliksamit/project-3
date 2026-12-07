@@ -6,10 +6,12 @@
 #include "CameraSystem.h"
 #include "CollisionLateSystem.h"
 #include "CollisionSystem.h"
+#include "EnemySystem.h"
 #include "GameObjects.h"
 #include "GravitySystem.h"
 #include "InputSystem.h"
 #include "LevelFlowSystem.h"
+#include "LivesSystem.h"
 #include "MapLoader.h"
 #include "MovementSystem.h"
 #include "ParallaxSystem.h"
@@ -71,13 +73,13 @@ std::shared_ptr<Scene> BuildLevel(GameContext& game, std::size_t index) {
     }
 
     // Maps: background layers first, then the world (the layer comes from the dictionary type)
+    const MapObjects objects{sprites.star, sprites.enemyWalk};
     for (const ParallaxLayer& layer : def.background) {
-        if (!LoadMap(engine, *scene, path, layer.map, sprites.star, layer.layer,
-                     layer.scrollFactor)) {
+        if (!LoadMap(engine, *scene, path, layer.map, objects, layer.layer, layer.scrollFactor)) {
             return nullptr;
         }
     }
-    if (!LoadMap(engine, *scene, path, def.worldMap, sprites.star)) {
+    if (!LoadMap(engine, *scene, path, def.worldMap, objects)) {
         return nullptr;
     }
 
@@ -109,12 +111,17 @@ std::shared_ptr<Scene> BuildLevel(GameContext& game, std::size_t index) {
         ECSEngine::CreateStar(scene.get(), star * kTile, Point2D(0.0f, 0.0f), sprites.star);
     }
 
-    // Score (upper-left corner, screen space)
-    ECSEngine::CreateScoreDisplay(scene.get(), sprites.digits, Point2D(16.0f, 16.0f));
-
-    // Camera: fixed y in the middle of the map, follows the player in x
     const float w = static_cast<float>(kWindowWidth);
     const float h = static_cast<float>(kWindowHeight);
+
+    // HUD: score in the upper-left corner, hearts in the upper-right (screen space)
+    ECSEngine::CreateScoreDisplay(scene.get(), sprites.digits, Point2D(16.0f, 16.0f));
+    const float heartsWidth =
+        static_cast<float>(ECSEngine::LivesComponent::kNumHearts) * (ECSEngine::kHeartSize + 4.0f);
+    ECSEngine::CreateLivesDisplay(scene.get(), sprites.heartFull, sprites.heartEmpty,
+                                  Point2D(w - 16.0f - heartsWidth, 16.0f));
+
+    // Camera: fixed y in the middle of the map, follows the player in x
     ECSEngine::EntityID camera = em.CreateEntity("camera");
     ECSEngine::CameraComponent cam;
     cam.position = Point2D(playerStart.x, mapHeight / 2.0f);
@@ -130,13 +137,17 @@ std::shared_ptr<Scene> BuildLevel(GameContext& game, std::size_t index) {
     auto& sm = scene->GetSystemManager();
     sm.AddSystem(std::make_unique<ECSEngine::CollisionLateSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::InputSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::EnemySystem<COMPONENTS>>());
     if (def.beforeMovement) {
         def.beforeMovement(game, *scene);
     }
     sm.AddSystem(std::make_unique<ECSEngine::GravitySystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::MovementSystem<COMPONENTS>>());
-    sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>());
+    const ECSEngine::CollisionEffects effects{sprites.star, sprites.hurtParticle,
+                                              sprites.stompParticle};
+    sm.AddSystem(std::make_unique<ECSEngine::CollisionSystem<COMPONENTS>>(game.run, effects));
     sm.AddSystem(std::make_unique<ECSEngine::ScoreSystem<COMPONENTS>>());
+    sm.AddSystem(std::make_unique<ECSEngine::LivesSystem<COMPONENTS>>(game.run));
     sm.AddSystem(std::make_unique<ECSEngine::CameraSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::ParallaxSystem<COMPONENTS>>());
     sm.AddSystem(std::make_unique<ECSEngine::ParticleSystem<COMPONENTS>>());
