@@ -28,6 +28,7 @@ public:
     virtual const std::string& GetName() const = 0;
 };
 
+// runs a scene's systems in the order they were added and stops if one returns kExit
 template <typename... Components>
 class SystemManager {
 public:
@@ -44,6 +45,7 @@ public:
     void AddSystem(std::unique_ptr<System<Components...>>&& system) {
         mSystems.push_back(std::move(system));
     }
+    // don't call from inside a system, Run is looping over the list
     void ClearSystems() { mSystems.clear(); }
 
 private:

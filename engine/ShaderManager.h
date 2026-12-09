@@ -12,6 +12,8 @@ public:
     ShaderManager() = default;
     ~ShaderManager() = default;
 
+    // loads a fragment shader and keeps the old one if loading fails
+    // SpriteSystem sets its texture uniform to the atlas and its time uniform
     void RegisterShader(const std::string& shaderPath, const std::string& shaderName);
 
     // nullptr if the name was not registered or did not load

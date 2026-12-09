@@ -401,8 +401,8 @@ private:
         return WorldBox(scene, id, em.template GetComponent<CollisionComponent>(id)).Center();
     }
 
-    // Adds (or resets) a CameraShakeComponent on every camera, so main.cpp doesn't have to add
-    // one up front. Only touches the camera/shake storages, so collider references stay valid.
+    // Adds (or resets) a CameraShakeComponent on every camera. Only touches the camera/shake
+    // storages, so collider references stay valid.
     void StartShake(SceneView<Components...>* scene, const Point2D& direction, float speed) {
         auto& em = scene->GetEntityManager();
         auto& cameras = em.template GetComponentStorage<CameraComponent>();

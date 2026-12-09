@@ -22,6 +22,7 @@ inline constexpr uint8_t kLayerHUD = 5;  // score digits
 // HUD sprites included, or SpriteSystem skips it.
 // worldSpace == true:  loc + bounds is in world units and moves with the camera.
 // worldSpace == false: loc + bounds is in window pixels, the camera doesn't move it (HUD).
+// A negative bounds.width mirrors the sprite sideways.
 struct SpriteComponent {
     SpriteComponent() = default;
     SpriteComponent(SpriteID textureID, const Rect& bounds, bool worldSpace = true,

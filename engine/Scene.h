@@ -23,6 +23,7 @@ public:
     virtual SystemManager<Components...>& GetSystemManager() = 0;
     virtual ShaderManager& GetShaderManager() = 0;
 
+    // runs this scene's systems once, kSceneDone if a system returned kExit
     virtual tSceneReturn DoOneFrame(EngineView<Components...>* engine) = 0;
 };
 

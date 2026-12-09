@@ -24,7 +24,7 @@
 #include "SpriteComponent.h"
 
 // Factory helpers that build the entities used by the platformer. The map loader,
-// SpawnSystem and main.cpp all go through these so an entity type is set up in one place.
+// SpawnSystem and BuildLevel all go through these so an entity type is set up in one place.
 
 namespace ECSEngine {
 
@@ -44,8 +44,8 @@ inline constexpr float kEnemySize = 64.0f;
 inline constexpr float kEnemyGravity = 0.6f;
 inline constexpr float kEnemySpeed = 2.5f;
 inline constexpr float kHeartSize = 40.0f;
-inline constexpr float kDoorWidth = 64.0f;   // two tiles tall
-inline constexpr float kDoorHeight = 128.0f;
+inline constexpr float kDoorWidth = 64.0f;
+inline constexpr float kDoorHeight = 128.0f;  // two tiles tall
 
 // Decoration only: location + sprite, no collision.
 template <typename... Components>

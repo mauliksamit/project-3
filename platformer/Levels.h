@@ -19,7 +19,7 @@ struct ParallaxLayer {
 
 // A shader the level registers with its scene, on top of "pulse" and "flash".
 struct LevelShader {
-    std::string file;  // relative to the resource path, like "shaders/light.frag"
+    std::string file;  // relative to the resource path, like "shaders/darkness.frag"
     std::string name;  // what SpriteComponent::shader uses
 };
 
@@ -38,7 +38,7 @@ struct LevelDef {
     int starsToOpenDoor = 10;
     std::vector<ECSEngine::Point2D> extraStars; // in tiles, stars placed by hand
     std::vector<LevelShader> shaders;
-    AddSystemsHook beforeMovement;              // runs after InputSystem is added
+    AddSystemsHook beforeMovement;              // runs after EnemySystem is added
     AddSystemsHook beforeDrawing;               // runs before SpriteSystem is added
 };
 

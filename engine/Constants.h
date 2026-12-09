@@ -2,7 +2,7 @@
 
 namespace ECSEngine {
 
-// game runs at a fixed fps, so velocities are pixels per frame and timers count frames
+// game is capped at this fps, so velocities are pixels per frame and timers count frames
 inline constexpr unsigned int kFramesPerSecond = 60;
 
 // names used to register and play sounds
