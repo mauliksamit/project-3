@@ -1,0 +1,274 @@
+CMPUT 350 Project 3 - STAR DASH (scene based ECS engine + platformer)
+
+Team: Maulik Srivastava, Abdulrahman Khafagy
+
+
+BUILDING AND RUNNING
+--------------------
+cmake -S . -B build
+cmake --build build
+cd build/platformer
+./platformer
+
+Needs CMake 3.28 or newer and a C++20 compiler. On the lab machines (Linux, GCC 9.4) it
+uses the SFML bundled in extern/. On anything else the first cmake run downloads SFML,
+so it needs internet.
+
+By default the game loads assets from ../assets/. The assets folder (maps, sprite sheets,
+sounds and shaders) is copied into build/ on every build, so changes to a map show up
+after rebuilding. To run it from somewhere else use ./platformer -path <folder>/
+
+Our tests for the entity manager and math helpers are in build/engine/ECSTest.
+
+
+THE GAME
+--------
+Run through each level collecting stars. Each level has a door near the end that opens
+once you have enough stars (the number under your score), and walking into the open door
+takes you to the next level. Spikes and the side of a slime cost a life, and you go back
+to the start of the level. Jump on a slime to squash it. You have 3 lives for the whole
+run, shown as hearts in the top right. Lose them all and it's game over. Go through the
+door in the last level and you get the win screen.
+
+Levels (stars needed for the door in brackets):
+1. Hills  (6)  - the project 2 map with slimes added, the door is at the bottom of the
+                 last wall jump shaft
+2. Desert (10) - running and jumping over gaps, one wall jump shaft
+3. Oasis  (14) - the same moves with more slimes walking around
+4. Cave   (10) - dark, you only see a circle of light around you. Ceiling with hanging
+                 rocks
+5. Pink   (12) - floating platforms over spikes, with flocks of flies flying around
+
+
+CONTROLS
+--------
+Enter    start (title screen), or go back to the title (game over and win screens)
+Esc      quit (on the title, game over and win screens)
+Arrows   run (holding Down makes you fall faster)
+Z        jump, let go early for a small hop. To wall jump, hold toward the wall while
+         sliding down it and press Z
+C        dash (once a second at most)
+Esc / P  pause (in a level). On the pause screen Esc, P or Enter goes back to the level
+         and Q goes back to the title
+
+Debug keys:
+N        finish the current level
+K        lose all your lives
+F1       show the collision boxes
+F2       pause
+F3       go forward one frame while paused
+
+
+IMPLEMENTATION NOTES
+--------------------
+The game is capped at 60 fps, so speeds are in pixels per frame and timers count frames.
+
+Scenes
+- The engine keeps a stack of scenes. Only the top scene runs and gets key presses, the
+  ones under it are frozen.
+- Each scene has its own entities, systems, shaders and window view. Sounds and sprites
+  belong to the engine and are shared by all scenes.
+- Adding and popping scenes waits until the end of the frame, so a system can do it and
+  the current scene still finishes its frame. A system can also return kExit to pop its
+  own scene.
+- When the top scene changes, all keys are released so a held key doesn't carry over.
+- The game ends when no scenes are left or the window is closed.
+
+Level flow
+- RunState holds what lasts between scenes: level number, lives, and the levelComplete
+  and outOfLives flags. Every level scene shares the same one.
+- Systems only set the flags. LevelFlowSystem runs last and swaps the level for the next
+  level, the win screen or the game over screen. Esc or P puts the pause screen on top.
+- The next scene comes from callbacks, so the engine doesn't know about our levels. If a
+  map fails to load the callback returns nothing and the game ends.
+- The title, pause, game over and win screens are a background, a banner image and a
+  MenuSystem. Enter or Space does the screen's action, Esc pops it. Keys only count on
+  the frame they're pressed, so holding Enter doesn't skip screens.
+- On the pause screen Esc, P or Enter goes back to the level, and Q goes back to the
+  title (it pops both the pause screen and the level). Esc on the title quits.
+
+Levels
+- Each level is one row in a table in Levels.cpp: maps, background layers, size, stars
+  needed for the door, extra stars, extra shaders, and optional hooks for extra systems
+  (Cave adds the darkness, Pink adds the flies).
+- The hooks get the player's id. beforeMovement adds systems before GravitySystem and
+  beforeDrawing adds them before SpriteSystem.
+- BuildLevel loads the maps, adds invisible walls on the map edges, creates the player,
+  HUD and camera, then adds the systems. Adding a level just means adding a row.
+- Desert, Oasis, Cave and Pink have real walls at both edges, so you never bump into an
+  invisible one. Desert also has a plain blue sky map behind its other backgrounds.
+
+Map loading
+- "dictionary 1" maps are background tiles (sprite only, with parallax if the scroll
+  factor is under 1). "dictionary 2" maps are the world, mostly solid tiles.
+- Special world characters: 'x' spikes, 'S' star spawner, 'e' slime, 'D' door (2 tiles
+  tall, put on the top tile), 'P' player start, '*' star. If a map has no 'P' the
+  start from the level table is used.
+- Each dictionary sprite is registered once and shared by all its tiles.
+- It reports if the map loaded, where the player starts and if there is a door.
+
+Sprite system
+- Every sprite is copied into one big texture (an atlas). Registering the same image
+  part twice gives back the same id.
+- SpriteSystem draws sprites as triangles in vertex arrays, layer by layer from far
+  background up to the HUD. Inside a layer it makes one draw call per shader, with
+  unshaded sprites first.
+- World sprites move with the camera. HUD sprites are in window pixels and stay still.
+- Edges are rounded to whole pixels so tiles have no gaps. A sprite can fade (alpha),
+  and a negative width flips it sideways.
+
+Animation
+- A sprite with a list of frames moves to the next one every few frames. It either loops
+  or stops on the last frame.
+- "Only while walking" sprites (the player) animate only when on the ground and moving
+  sideways. Otherwise they show the first frame.
+
+Parallax
+- Each frame ParallaxSystem moves background tiles by part of the camera's movement, so
+  layers with a lower scroll factor seem farther away and move slower.
+- Each level has 3 parallax speeds: 0.1, 0.3 and 0.6.
+
+Shaders
+- Shaders are loaded per scene by name. SpriteSystem gives them the atlas and the scene's
+  time, which stops while the game is paused.
+- pulse makes stars glow, and flash makes the door blink white for half a second when
+  it opens.
+- darkness (Cave) covers the screen in black except a soft, slightly flickering circle.
+  LightSystem sends it the player's light position and radius in window pixels.
+
+Particles
+- A burst is a ring of small sprites moving outward. They show up when you pick up a
+  star, get hurt or stomp a slime.
+- MovementSystem moves them, and ParticleSystem fades them out and removes them when
+  their time is up.
+
+Flocking
+- The flies in Pink are boids. Each fly looks at nearby flies and steers to keep apart,
+  fly the same way, stay together and stay inside its area.
+- Each rule has a weight, and the fly's speed stays between a min and a max. Every fly
+  reacts to the same frame's positions. Flies have no collision.
+
+Enemies
+- EnemySystem walks each slime and turns it around at walls and at ledges. Spikes don't
+  count as ground, so slimes never walk onto them. The sprite flips to face the way the
+  slime is walking.
+- If the player lands on a slime while falling, the slime dies and the player bounces
+  up. Touching it any other way hurts the player.
+
+Lives
+- Lives are in RunState, so they carry over between levels.
+- Getting hurt costs one life (at most one per frame) and sends the player back to the
+  start of the level. At 0 lives outOfLives is set and the game over screen shows.
+- LivesSystem shows the hearts as full or empty, and only updates them when the count
+  changes.
+
+Door
+- The door has no collision. DoorSystem opens it once the score reaches the number of
+  stars needed: the sprite changes, it blinks white and a sound plays.
+- Walking into the open doorway sets levelComplete.
+- The number under the score is a second score display that only shows the stars
+  needed.
+
+Systems in the order they run (in a level)
+- CollisionLateSystem (saves where things were before moving)
+- InputSystem
+- EnemySystem
+- FlockingSystem (Pink only)
+- GravitySystem
+- MovementSystem
+- CollisionSystem
+- ScoreSystem
+- LivesSystem
+- DoorSystem (after collision so this frame's stars count)
+- CameraSystem
+- ParallaxSystem
+- ParticleSystem
+- AnimationSystem
+- LightSystem (Cave only)
+- SpriteSystem
+- SpawnSystem (new stars show up next frame)
+- LevelFlowSystem (last, so it sees this frame's flags)
+Menu screens only run MenuSystem and SpriteSystem.
+
+Resource managers
+- SpriteManager (engine): RegisterTexture(file, rect) copies that part of the image into
+  the atlas and gives back a SpriteID. GetSprite(id) and GetTexture() look it up.
+- SoundManager (engine): RegisterSound(file, name) loads a sound, GetSound(name) gets it.
+- ShaderManager (each scene): RegisterShader(file, name) loads a fragment shader,
+  GetShader(name) gives a pointer or nullptr if there's no shader with that name.
+- Everything is registered once when the game or a level loads, then looked up by id or
+  name while running.
+
+How long references stay valid
+- Keep EntityIDs, not references. A removed entity's id can be reused later.
+- A component reference is good until another component of that type is added or it is
+  removed. So systems save removals and new entities for after their loops.
+- Removed components stay in their storage, so loops over a storage check mValid.
+- A scene's managers are good while the scene is alive. A popped scene is freed at the
+  end of the frame, unless something else still holds its shared_ptr.
+- Engine managers live as long as the engine. Keep SpriteIDs, since a sprite reference
+  breaks when a new sprite is registered.
+- A sound reference from GetSound stays good as long as the engine.
+- A shader pointer from GetShader is good while its scene is alive.
+- GameContext outlives engine.Run(), so the scene callbacks can keep a reference to it.
+
+
+TESTS
+-----
+./build/engine/ECSTest checks the EntityManager (IDs, reusing removed IDs, adding,
+replacing and removing components, slot reuse, components not leaking into a reused ID),
+MathUtil (rect overlap, point math) and the CollisionComponent factories. It prints how
+many checks passed and exits with 0 if all of them did.
+
+
+WHO DID WHAT
+------------
+Maulik:
+- Porting project 2 to scenes (scene stack), ShaderManager, new SpriteComponent fields
+- SpriteManager atlas, SpriteSystem with vertex arrays, layers and shaders
+- AnimationSystem, ParallaxSystem, ParticleSystem, SpawnParticles
+- pulse, flash and darkness shaders, LightComponent, LightSystem
+- FlockComponent, FlockingSystem
+- Cave and pink levels and their maps
+
+Abdulrahman:
+- RunState, LevelFlowSystem, MenuSystem
+- Level table, title, pause, game over and win screens, banners
+- EnemyComponent, EnemySystem, LivesComponent, LivesSystem
+- Enemies, lives and particle bursts in CollisionSystem, slimes in the map loader
+- DoorComponent, DoorSystem, 'D', 'P' and '*' in the map loader, player id in the hooks
+- Hills, Desert and Oasis levels
+
+Both:
+- ABOUT.TXT
+
+AI USE
+------
+ABOUT.TXT
+- We used Claude to write an initial version of the Implementation Notes from our
+  code. Then we went through it compared it with the code and fixed anything wrong
+  or missing.
+
+- Prompt 1: "Update implementation notes section in ABOUT.TXT in simple wording, based
+  on our code. Explain how scenes, level flow, levels, map loading, sprite system,
+  animation, parallax, shaders, particles, flocking, enemies, lives, and door work.
+  List systems in the order they run, and also mention how long references stay
+  valid. You can just paste output."
+
+- Prompt 2: "This is too long and detailed make closer to the style of rest of ABOUT.TXT
+  with short bullets for each heading, simple wording, lines under 90 characters, and
+  only what someone needs to understand the code. you can remove implementation
+  details like exact sizes and helper function names unless theymatter. keep system
+  order as short list instead of numbered table and shorten references sec to the main
+  rules. Dont remove any facts that are needed to understand how each part works."
+
+- Reflection: the draft was mostly right since it was based on our code, and the bullet
+  style fit the rest of the file. But we had to fix a few things. It said the game runs
+  at a fixed 60 fps, but it is only capped at 60. It also said the door flashes, but it
+  actually blinks for half a second. It missed some stuff too, like the Q key on the
+  pause screen, the door being 2 tiles tall, what happens if a map has no 'P', the hook
+  names, the edge walls and the parallax speeds. The references part was missing a few
+  cases (mValid, sounds, shaders, GameContext), so we added those and a short section
+  on the resource managers.
+
+- The full transcript is in ai_usage_transcript.txt at root of project.
