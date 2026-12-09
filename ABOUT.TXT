@@ -33,8 +33,8 @@ door in the last level and you get the win screen.
 Levels (stars needed for the door in brackets):
 1. Hills  (6)  - the project 2 map with slimes added, the door is at the bottom of the
                  last wall jump shaft
-2. Desert (10) - running and jumping over gaps, one wall jump shaft
-3. Oasis  (14) - the same moves with more slimes walking around
+2. Desert (20) - running and jumping over gaps and spikes, two wall jump shafts
+3. Oasis  (24) - the same moves with more slimes walking around, some on platforms
 4. Cave   (10) - dark, you only see a circle of light around you. Ceiling with hanging
                  rocks
 5. Pink   (12) - floating platforms over spikes, with flocks of flies flying around
